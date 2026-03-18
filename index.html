@@ -1,1 +1,309 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация на TEDx</title>
+    <!-- Подключаем Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            margin-bottom: 30px;
+            color: var(--tg-theme-hint-color, #999999);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--tg-theme-hint-color, #dddddd);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--tg-theme-secondary-bg-color, #f5f5f5);
+            color: var(--tg-theme-text-color, #000000);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus {
+            border-color: var(--tg-theme-button-color, #40a7e3);
+        }
+        
+        .topics-title {
+            margin-bottom: 15px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        
+        .topics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .topic-item {
+            background: var(--tg-theme-secondary-bg-color, #f5f5f5);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        .topic-item.selected {
+            border-color: var(--tg-theme-button-color, #40a7e3);
+            background: var(--tg-theme-button-color, #40a7e3);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        .topic-emoji {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .error-message {
+            color: #ff3b30;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--tg-theme-button-color, #40a7e3);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-emoji {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .success-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .success-text {
+            color: var(--tg-theme-hint-color, #999999);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Форма регистрации -->
+    <div id="form-container">
+        <h1>📝 Регистрация на TEDx</h1>
+        <div class="subtitle">Заполните форму для участия в конференции</div>
+        
+        <div class="form-group">
+            <label>ФИО полностью:</label>
+            <input type="text" id="fullName" placeholder="Иванов Иван Иванович">
+            <div class="error-message" id="nameError">Пожалуйста, введите ФИО</div>
+        </div>
+        
+        <div class="form-group">
+            <label>Телефон:</label>
+            <input type="tel" id="phone" placeholder="+7 (999) 123-45-67">
+            <div class="error-message" id="phoneError">Пожалуйста, введите номер телефона</div>
+        </div>
+        
+        <div class="topics-title">Выберите интересующие темы (можно несколько):</div>
+        <div class="topics-grid" id="topics">
+            <div class="topic-item" data-value="education">
+                <span class="topic-emoji">🧠</span>
+                <span>Образование</span>
+            </div>
+            <div class="topic-item" data-value="business">
+                <span class="topic-emoji">💰</span>
+                <span>Бизнес</span>
+            </div>
+            <div class="topic-item" data-value="tech">
+                <span class="topic-emoji">🛡</span>
+                <span>Цифровая среда</span>
+            </div>
+            <div class="topic-item" data-value="personal">
+                <span class="topic-emoji">🧘</span>
+                <span>Личные траектории</span>
+            </div>
+        </div>
+        
+        <button class="submit-btn" id="submitBtn">✅ ОТПРАВИТЬ</button>
+    </div>
+    
+    <!-- Сообщение об успехе -->
+    <div id="success-container" class="success-message">
+        <div class="success-emoji">🎉</div>
+        <div class="success-title">Регистрация завершена!</div>
+        <div class="success-text">Спасибо! Мы отправили ваши данные организаторам.</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        
+        // Показываем кнопку "Назад" в Telegram
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => {
+            tg.close();
+        });
+        
+        // Разворачиваем на весь экран
+        tg.expand();
+        
+        // Переменные
+        const fullNameInput = document.getElementById('fullName');
+        const phoneInput = document.getElementById('phone');
+        const topicItems = document.querySelectorAll('.topic-item');
+        const submitBtn = document.getElementById('submitBtn');
+        const formContainer = document.getElementById('form-container');
+        const successContainer = document.getElementById('success-container');
+        const nameError = document.getElementById('nameError');
+        const phoneError = document.getElementById('phoneError');
+        
+        let selectedTopics = [];
+        
+        // Обработчики выбора тем
+        topicItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const value = item.dataset.value;
+                const index = selectedTopics.indexOf(value);
+                
+                if (index === -1) {
+                    selectedTopics.push(value);
+                    item.classList.add('selected');
+                } else {
+                    selectedTopics.splice(index, 1);
+                    item.classList.remove('selected');
+                }
+            });
+        });
+        
+        // Валидация телефона (простая)
+        function validatePhone(phone) {
+            const cleaned = phone.replace(/[^\d+]/g, '');
+            return cleaned.length >= 10;
+        }
+        
+        // Отправка формы
+        submitBtn.addEventListener('click', () => {
+            // Сброс ошибок
+            nameError.style.display = 'none';
+            phoneError.style.display = 'none';
+            
+            const fullName = fullNameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            
+            let isValid = true;
+            
+            if (!fullName) {
+                nameError.style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!phone || !validatePhone(phone)) {
+                phoneError.style.display = 'block';
+                isValid = false;
+            }
+            
+            if (selectedTopics.length === 0) {
+                tg.showAlert('Пожалуйста, выберите хотя бы одну тему');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Показываем загрузку
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Отправка...';
+            
+            // Формируем данные для отправки
+            const data = {
+                fullName: fullName,
+                phone: phone,
+                topics: selectedTopics.join(', ')
+            };
+            
+            // Отправляем данные боту
+            tg.sendData(JSON.stringify(data));
+            
+            // Показываем сообщение об успехе
+            formContainer.style.display = 'none';
+            successContainer.style.display = 'block';
+            
+            // Закрываем через 3 секунды
+            setTimeout(() => {
+                tg.close();
+            }, 3000);
+        });
+        
+        // Главная кнопка Telegram (на случай, если пользователь нажмёт её)
+        tg.MainButton.hide();
+    </script>
+</body>
+</html>
